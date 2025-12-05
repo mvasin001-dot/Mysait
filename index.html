@@ -1,10 +1,919 @@
-<!DOCTYPE html>
-<html>
-<body style="background-color: #1a1a1a; color: white; text-align: center; padding-top: 50px; font-family: sans-serif;">
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SB Bank Premium</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #82e600;
+            --primary-dark: #6ec200;
+            --accent: #111111;
+            --bg: #f3f4f8;
+            --surface: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sec: #8b95a1;
+            --red: #ff3b30;
+            --green: #34c759;
+        }
 
-    <h1>Привет! Это мой сайт.</h1>
-    <p>Я запустил его с телефона.</p>
-    <button style="padding: 15px 30px; background: #2ea44f; color: white; border: none; border-radius: 6px; font-size: 16px;">Круто!</button>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { background-color: var(--bg); display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+        
+        .app-shell { width: 100%; max-width: 414px; background-color: var(--bg); height: 100%; position: relative; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(0,0,0,0.1); }
+        .content-area { flex: 1; overflow-y: auto; padding-bottom: 100px; display: none; scrollbar-width: none; }
+        .content-area.active { display: block; animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
+        /* HEADER */
+        .header { padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; background: transparent; margin-top: 10px; }
+        .user-info h2 { font-size: 22px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+        .user-info p { font-size: 13px; color: var(--text-sec); font-weight: 500; }
+        .profile-btn { width: 44px; height: 44px; background: var(--surface); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; }
+        .notif-badge { position: absolute; top: 10px; right: 12px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; border: 2px solid var(--surface); }
+
+        /* --- DASHBOARD --- */
+        .account-card {
+            margin: 10px 24px 20px;
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            border-radius: 28px;
+            padding: 30px 24px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+            border: 1px solid white;
+            text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .acc-label { font-size: 12px; color: var(--text-sec); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .acc-balance { font-size: 42px; font-weight: 800; color: var(--text-main); letter-spacing: -1.5px; cursor: pointer; }
+        .acc-currency { font-size: 24px; color: var(--primary); margin-left: 5px; vertical-align: super; }
+        
+        .acc-number-box {
+            margin-top: 20px; background: #eef2f6; padding: 15px 20px; border-radius: 16px;
+            display: flex; flex-direction: column; gap: 4px; cursor: pointer; width: 100%;
+            align-items: center;
+        }
+        .acc-iban { font-family: monospace; font-size: 18px; font-weight: 700; color: #333; letter-spacing: 1px; }
+
+        /* --- ACTIONS --- */
+        .quick-actions { display: flex; gap: 12px; padding: 0 24px 25px; }
+        .action-btn { flex: 1; background: var(--surface); border: none; border-radius: 20px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: 0.2s; }
+        .action-btn:active { transform: scale(0.96); background: #fafafa; }
+        .act-icon-box { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .act-green { background: #eefce6; color: var(--primary); } .act-orange { background: #fff4e6; color: #ff9500; } .act-blue { background: #e6f2ff; color: #007aff; }
+        .act-label { font-size: 12px; font-weight: 600; color: var(--text-main); }
+
+        /* --- LISTS --- */
+        .section-header { padding: 0 24px 15px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .section-title { font-size: 18px; font-weight: 800; color: var(--text-main); }
+        .list-wrapper { background: var(--surface); margin: 0 24px; border-radius: 24px; padding: 5px; box-shadow: 0 4px 25px rgba(0,0,0,0.02); }
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-radius: 16px; cursor: pointer; }
+        .list-item:active { background-color: #f5f5f5; }
+        .li-left { display: flex; gap: 16px; align-items: center; }
+        .li-icon { width: 48px; height: 48px; border-radius: 14px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .li-info h4 { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        .li-info p { font-size: 12px; color: var(--text-sec); font-weight: 500; }
+        .li-amount { font-size: 15px; font-weight: 700; } .minus { color: var(--text-main); } .plus { color: var(--green); }
+
+        /* --- CARDS --- */
+        .card-list-wrapper { padding: 0 24px 20px; }
+        .card-item-container { margin-bottom: 25px; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+        .bank-card {
+            background: linear-gradient(145deg, #1f1f1f, #000000);
+            border-radius: 24px; padding: 24px; color: white; height: 200px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; overflow: hidden;
+            box-shadow: 0 15px 35px -5px rgba(0,0,0,0.4);
+        }
+        .custom-bg-media { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
+        .card-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.6)); z-index: 1; pointer-events: none; }
+        .card-content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .card-logo { font-weight: 900; font-size: 24px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); } .card-logo span { color: var(--primary); }
+        .card-type { font-size: 10px; background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); padding: 4px 8px; border-radius: 6px; font-weight: 700; }
+        .card-number { font-family: monospace; font-size: 18px; letter-spacing: 2px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .card-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+        .card-expiry { font-size: 10px; opacity: 0.8; text-transform: uppercase; }
+        .card-expiry-val { font-size: 14px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+        
+        .mc-logo { display: flex; position: relative; width: 44px; height: 28px; }
+        .mc-circle { width: 28px; height: 28px; border-radius: 50%; opacity: 0.9; position: absolute; top:0; }
+        .mc-r { background: #eb001b; left: 0; mix-blend-mode: normal; } 
+        .mc-o { background: #f79e1b; left: 16px; mix-blend-mode: normal; }
+        .visa-logo { font-weight: 900; font-style: italic; font-size: 24px; color: white; letter-spacing: -1px; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        .troy-logo { font-weight: 800; font-size: 16px; color: white; background: #00a3e0; padding: 3px 8px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        .mir-logo { font-weight: 800; font-size: 14px; color: white; background: #007738; padding: 4px 10px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); letter-spacing: 1px; font-style: italic; }
+
+        .card-details-bar { margin-top: 10px; background: white; border-radius: 16px; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .cd-item { display: flex; flex-direction: column; gap: 2px; } .cd-label { font-size: 10px; color: var(--text-sec); font-weight: 600; text-transform: uppercase; } .cd-val { font-size: 14px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .cd-btn { width: 30px; height: 30px; background: #fee; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--red); cursor: pointer; }
+
+        /* OVERLAYS */
+        .overlay-sheet { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 100; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .overlay-sheet.open { transform: translateY(0); }
+        .overlay-header { padding: 25px 24px; display: flex; justify-content: space-between; align-items: center; background: var(--bg); }
+        .overlay-title { font-size: 24px; font-weight: 800; color: var(--text-main); }
+        .close-btn { width: 32px; height: 32px; background: #e0e0e0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #555; cursor: pointer; font-weight: 700; font-size: 14px; transition: 0.2s; }
+        .close-btn:active { transform: scale(0.9); }
+
+        /* CONFIG MENU */
+        .config-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 15px; flex:1; overflow-y:auto; }
+        .sys-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .sys-item { background: white; padding: 15px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; border: 2px solid transparent; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .sys-item.active { border-color: var(--primary); background: #f0fdf4; }
+        .sys-name { font-size: 12px; font-weight: 700; }
+        .design-grid { display: flex; flex-direction: column; gap: 10px; }
+        .design-btn { background: white; padding: 18px; border-radius: 16px; border: 1px solid #eee; display: flex; align-items: center; gap: 15px; cursor: pointer; font-weight: 600; color: #333; transition: 0.2s; }
+        .d-icon { width: 40px; height: 40px; background: #f5f5f5; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+        /* RECEIPT & SEND */
+        .receipt-content { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; }
+        #receipt-card-target { background: white; width: 100%; border-radius: 24px; padding: 40px 25px; box-shadow: 0 15px 50px rgba(0,0,0,0.08); display: flex; flex-direction: column; align-items: center; position: relative; }
+        .r-success-icon { width: 70px; height: 70px; background: #eefce6; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+        .r-success-icon svg { width: 35px; height: 35px; color: var(--primary); }
+        .r-title { font-size: 18px; font-weight: 800; margin-bottom: 5px; }
+        .r-amount { font-size: 42px; font-weight: 800; margin-bottom: 30px; letter-spacing: -1px;}
+        .r-details { width: 100%; border-top: 1px dashed #eee; padding-top: 20px; margin-top: 10px; }
+        .r-row { display: flex; justify-content: space-between; margin-bottom: 18px; font-size: 15px; border-bottom: 1px solid #f5f5f5; padding-bottom: 12px; }
+        .r-val { font-weight: 700; color: var(--text-main); }
+        .main-btn { width: 100%; padding: 20px; background: var(--accent); color: white; border: none; border-radius: 20px; font-size: 16px; font-weight: 700; margin-top: 30px; cursor: pointer; }
+        .send-form { padding: 10px 24px; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+        .inp-group { width: 100%; }
+        .inp-group label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--text-sec); padding-left: 5px; }
+        .inp { width: 100%; padding: 20px; border-radius: 20px; border: none; background: white; font-size: 18px; font-weight: 600; color: var(--text-main); box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+        
+        /* CHATS */
+        .chat-list-wrapper { padding: 0 24px 20px; display: flex; flex-direction: column; gap: 12px; }
+        .chat-list-item { 
+            display: flex; align-items: center; 
+            padding: 16px; 
+            background: white; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            transition: 0.2s; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .chat-list-item:active { transform: scale(0.98); background: #fcfcfc; }
+        .avatar { 
+            width: 52px; height: 52px; 
+            border-radius: 18px; 
+            background: linear-gradient(135deg, #f0f0f0, #e6e6e6); 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 24px; margin-right: 15px; 
+            position: relative; 
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+        }
+        .avatar.online::after { 
+            content:''; position: absolute; bottom: -2px; right: -2px; 
+            width: 14px; height: 14px; 
+            background: var(--green); 
+            border: 3px solid white; border-radius: 50%; 
+        }
+        .chat-info { flex: 1; min-width: 0; }
+        .chat-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .chat-name { font-weight: 700; font-size: 16px; color: var(--text-main); }
+        .chat-preview { font-size: 13px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-meta { font-size: 11px; color: var(--text-sec); font-weight: 600; background: #f5f5f5; padding: 2px 6px; border-radius: 6px; }
+
+        #conversation-overlay { background: #f2f4f7; z-index: 150; }
+        #conversation-overlay .overlay-header { background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); box-shadow: 0 1px 0 rgba(0,0,0,0.05); z-index: 10; padding: 15px 20px; position: absolute; top:0; width:100%; }
+        .chat-header-left { display: flex; align-items: center; gap: 15px; width: 100%; }
+        .chat-header-avatar { width: 38px; height: 38px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .chat-body { flex: 1; overflow-y: auto; padding: 90px 20px 100px; display: flex; flex-direction: column; gap: 12px; background-color: #f2f4f7; background-image: radial-gradient(#dfe1e5 1px, transparent 1px); background-size: 24px 24px; }
+        .msg { max-width: 75%; padding: 12px 16px; font-size: 15px; position: relative; word-wrap: break-word; line-height: 1.4; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { opacity:0; transform: scale(0.9); } to { opacity:1; transform: scale(1); } }
+        .msg-in { align-self: flex-start; background: white; color: #333; border-radius: 18px 18px 18px 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .msg-out { align-self: flex-end; background: linear-gradient(135deg, #a4ff33, #82e600); color: #111; border-radius: 18px 18px 4px 18px; box-shadow: 0 4px 15px rgba(130, 230, 0, 0.25); font-weight: 500; }
+        .msg-time { font-size: 9px; margin-top: 4px; text-align: right; opacity: 0.6; font-weight: 600; }
+        .msg-transfer { background: white; border-radius: 18px 18px 4px 18px; padding: 0; overflow: hidden; cursor: pointer; width: 220px; align-self: flex-end; margin-top: 5px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); border: none; }
+        .tr-header { background: linear-gradient(90deg, #82e600, #72c900); padding: 12px; color: #111; font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 8px; letter-spacing: 0.5px; }
+        .tr-body { padding: 18px 10px; text-align: center; }
+        .tr-amount { font-size: 24px; font-weight: 800; margin-bottom: 5px; color: #111; }
+        .tr-footer { border-top: 1px solid #f5f5f5; padding: 12px; text-align: center; font-size: 12px; color: var(--primary-dark); font-weight: 700; background: #fff; }
+        .chat-footer { position: absolute; bottom: 0; left: 0; width: 100%; padding: 15px 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(242,244,247,1), rgba(242,244,247,0.9), rgba(242,244,247,0)); display: flex; align-items: center; gap: 10px; z-index: 20; }
+        .chat-inp { flex: 1; padding: 14px 20px; border-radius: 30px; border: none; background: white; font-size: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: 0.2s; }
+        .chat-btn { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; font-size: 18px; cursor: pointer; color: #111; background: var(--primary); box-shadow: 0 5px 15px rgba(130,230,0,0.3); transition: 0.2s; }
+
+        /* --- NEW PROFILE STYLES --- */
+        .profile-content { padding: 0 24px 40px; }
+        .profile-card {
+            background: white; border-radius: 24px; padding: 30px 20px;
+            display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05); margin-bottom: 25px;
+            position: relative; overflow: hidden;
+        }
+        .p-avatar { 
+            width: 90px; height: 90px; border-radius: 50%; 
+            background: linear-gradient(135deg, #333, #000); 
+            color: var(--primary); font-size: 32px; font-weight: 800; 
+            display: flex; align-items: center; justify-content: center; 
+            margin-bottom: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255,255,255,0.5);
+        }
+        .p-name { font-size: 22px; font-weight: 800; color: #111; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .pro-badge { background: #000; color: var(--primary); padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+        .p-details { font-size: 14px; color: #888; font-weight: 500; }
+        
+        .profile-menu-group { background: white; border-radius: 20px; padding: 5px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+        .menu-item { display: flex; align-items: center; padding: 16px; cursor: pointer; border-radius: 15px; transition: 0.2s; }
+        .menu-item:active { background: #f5f5f5; }
+        .m-icon { width: 36px; height: 36px; background: #f4f6f8; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #333; margin-right: 15px; }
+        .m-text { flex: 1; font-size: 15px; font-weight: 600; color: #333; }
+        .m-arrow { color: #ccc; }
+        
+        .m-toggle { width: 44px; height: 24px; background: #e0e0e0; border-radius: 20px; position: relative; transition: 0.3s; cursor: pointer; }
+        .m-toggle.active { background: var(--green); }
+        .m-toggle-circle { width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .m-toggle.active .m-toggle-circle { left: 22px; }
+
+        .logout-btn { width: 100%; padding: 18px; border-radius: 20px; background: #ffebeb; color: var(--red); font-weight: 700; border: none; font-size: 15px; cursor: pointer; }
+
+        /* OTHER */
+        .add-card-main-btn { width: 100%; height: 70px; border: 2px dashed #ddd; border-radius: 24px; background: transparent; color: var(--text-sec); font-weight: 700; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 24px; width: calc(100% - 48px); }
+        .card-top-right { display: flex; align-items: center; gap: 8px; }
+        .card-sound-btn { width: 22px; height: 22px; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; padding: 0; }
+        .card-sound-btn svg { width: 12px; height: 12px; }
+
+        #media-input { display: none; }
+        #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #222; color: white; padding: 12px 24px; border-radius: 30px; font-size: 13px; font-weight: 600; z-index: 500; display: none; }
+        #toast.show { visibility: visible; }
+
+        /* TAB BAR */
+        .tab-bar { position: absolute; bottom: 20px; left: 20px; right: 20px; background: rgba(255,255,255,0.9); backdrop-filter: blur(20px); border-radius: 24px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); z-index: 20; }
+        .tab-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #ccc; cursor: pointer; transition: 0.2s; }
+        .tab-item svg { width: 24px; height: 24px; stroke-width: 2.5; transition: 0.2s; }
+        .tab-item.active { color: var(--text-main); }
+        .tab-item.active svg { stroke: var(--primary); fill: rgba(130,230,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="toast">✅ Успешно</div>
+    <input type="file" id="media-input" accept="image/*,video/mp4,video/webm">
+
+    <div class="app-shell">
+        
+        <div id="custom-input-overlay" class="overlay-sheet">
+             <div class="overlay-header">
+                <div class="overlay-title" id="custom-input-title">Пополнение</div>
+                <div class="close-btn" onclick="toggleOverlay('custom-input-overlay', false)">✕</div>
+            </div>
+            <div class="send-form">
+                <div class="inp-group" id="custom-id-group">
+                    <label id="custom-id-label">Номер</label>
+                    <input type="text" id="custom-id-input" class="inp" placeholder="">
+                </div>
+                
+                <div class="inp-group">
+                    <label>Сумма пополнения (₽)</label>
+                    <input type="number" id="custom-amount-input" class="inp" placeholder="0.00">
+                </div>
+
+                <button class="main-btn" onclick="submitTopUp()" style="margin-top:auto;">Пополнить счет</button>
+            </div>
+        </div>
+
+        <div id="topup-overlay" class="overlay-sheet">
+            <div class="overlay-header">
+                <div class="overlay-title">Пополнить счет</div>
+                <div class="close-btn" onclick="toggleOverlay('topup-overlay', false)">✕</div>
+            </div>
+            <div class="config-body">
+                <div style="font-weight:700; color:#999; font-size:12px; margin-bottom:5px;">ВЫБЕРИТЕ СПОСОБ</div>
+                <div class="profile-menu-group">
+                    <div class="menu-item" onclick="executeTopUp('СБП (Система быстрых платежей)', '💠')">
+                        <div class="m-icon" style="color:#007aff; background:#e6f2ff">💠</div>
+                        <div class="m-text">СБП (Без комиссии)</div>
+                        <div class="m-arrow">›</div>
+                    </div>
+                    <div class="menu-item" onclick="executeTopUp('С карты другого банка', '💳')">
+                        <div class="m-icon" style="color:#ff9500; background:#fff4e6">💳</div>
+                        <div class="m-text">С карты другого банка</div>
+                        <div class="m-arrow">›</div>
+                    </div>
+                    <div class="menu-item" onclick="executeTopUp('Наличными в банкомате', '🏧')">
+                        <div class="m-icon" style="color:#34c759; background:#eefce6">🏧</div>
+                        <div class="m-text">Наличные</div>
+                        <div class="m-arrow">›</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="config-overlay" class="overlay-sheet">
+            <div class="overlay-header"><div class="overlay-title">Добавить карту</div><div class="close-btn" onclick="toggleOverlay('config-overlay', false)">✕</div></div>
+            <div class="config-body">
+                <div style="font-weight:700; color:#999; font-size:12px; margin-top:10px;">ВЫБЕРИТЕ СИСТЕМУ</div>
+                <div class="sys-grid">
+                    <div class="sys-item active" id="sys-mc" onclick="selectSystem('mc')">
+                        <div class="mc-logo"><div class="mc-circle mc-r"></div><div class="mc-circle mc-o"></div></div>
+                        <span class="sys-name">Mastercard</span>
+                    </div>
+                    <div class="sys-item" id="sys-visa" onclick="selectSystem('visa')">
+                        <div class="visa-logo" style="color:#1a1f71; text-shadow:none;">VISA</div>
+                        <span class="sys-name">Visa</span>
+                    </div>
+                    <div class="sys-item" id="sys-mir" onclick="selectSystem('mir')">
+                         <div class="mir-logo">МИР</div>
+                         <span class="sys-name">Мир</span>
+                    </div>
+                    <div class="sys-item" id="sys-troy" onclick="selectSystem('troy')">
+                        <div class="troy-logo">TROY</div>
+                        <span class="sys-name">Troy</span>
+                    </div>
+                </div>
+
+                <div style="font-weight:700; color:#999; font-size:12px; margin-top:20px;">ДИЗАЙН</div>
+                <div class="design-grid">
+                    <div class="design-btn" onclick="createStandard()">
+                        <div class="d-icon">🎲</div>
+                        <div><div style="font-size:15px; margin-bottom:2px;">Стандартная</div><div style="font-size:11px; color:#888;">Случайный номер</div></div>
+                    </div>
+                    <div class="design-btn" onclick="triggerMediaUpload()">
+                        <div class="d-icon">🎨</div>
+                        <div><div style="font-size:15px; margin-bottom:2px;">Свой дизайн</div><div style="font-size:11px; color:#888;">Фото или Видео</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="receipt-overlay" class="overlay-sheet">
+            <div class="overlay-header"><div class="overlay-title">Квитанция</div><div class="close-btn" onclick="toggleOverlay('receipt-overlay', false)">✕</div></div>
+            <div class="receipt-content">
+                <div id="receipt-card-target">
+                    <div class="r-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                    <div class="r-title">Перевод выполнен</div>
+                    <div class="r-amount" id="r-amount">-0.00 ₽</div>
+                    <div style="width:100%; border-top:1px dashed #eee; margin:20px 0;"></div>
+                    <div class="r-details">
+                        <div class="r-row"><span class="r-label">Получатель</span><span class="r-val" id="r-name">Name</span></div>
+                        <div class="r-row"><span class="r-label">Дата</span><span class="r-val" id="r-date">Date</span></div>
+                        <div class="r-row"><span class="r-label">ID транзакции</span><span class="r-val" id="r-id">123</span></div>
+                    </div>
+                </div>
+                <button class="main-btn" onclick="downloadReceipt()">Скачать чек</button>
+            </div>
+        </div>
+
+        <div id="send-overlay" class="overlay-sheet">
+            <div class="overlay-header"><div class="overlay-title">Отправить деньги</div><div class="close-btn" onclick="toggleOverlay('send-overlay', false)">✕</div></div>
+            <div class="send-form">
+                <div class="inp-group" id="send-name-group"><label>Получатель</label><input type="text" id="send-to" class="inp" placeholder="Имя или IBAN"></div>
+                <div class="inp-group"><label>Сумма (₽)</label><input type="number" id="send-sum" class="inp" placeholder="0.00"></div>
+                <button class="main-btn" id="send-btn-action" style="margin-top:auto;" onclick="doSend()">Подтвердить перевод</button>
+            </div>
+        </div>
+
+        <div id="conversation-overlay" class="overlay-sheet">
+            <div class="overlay-header">
+                <div class="chat-header-left">
+                    <div class="close-btn" onclick="closeChat()">←</div>
+                    <div class="chat-header-avatar" id="chat-header-avatar">?</div>
+                    <div>
+                        <div class="chat-name" id="chat-header-name">User</div>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            <div style="width:6px; height:6px; background:var(--green); border-radius:50%;"></div>
+                            <div style="font-size:11px; color:var(--text-sec);">В сети</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-body" id="chat-body"></div>
+            <div class="chat-footer">
+                <input type="text" class="chat-inp" id="chat-input" placeholder="Написать сообщение...">
+                <button class="chat-btn" onclick="sendChatMessage()">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="qr-overlay" class="overlay-sheet">
+            <video id="qr-video" autoplay playsinline muted></video>
+            <div class="qr-ui-layer">
+                <div class="overlay-header"><div style="flex:1;"></div><div class="close-btn" onclick="closeQR()">✕</div></div>
+                <div class="qr-view active" style="display:flex; flex-direction:column; align-items:center;">
+                    <div class="scanner-frame" onclick="triggerFakeScan()">
+                        <div class="scanner-corner tl"></div><div class="scanner-corner tr"></div><div class="scanner-corner bl"></div><div class="scanner-corner br"></div>
+                        <div class="scanner-laser"></div>
+                    </div>
+                    <p class="scanner-text">Наведите камеру на QR-код</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-home" class="content-area active">
+            <div class="header">
+                <div class="user-info"><p>Привет,</p><h2>Mister Boss</h2></div>
+                <div class="profile-btn">🔔<div class="notif-badge"></div></div>
+            </div>
+
+            <div class="account-card">
+                <div class="acc-label">ОБЩИЙ БАЛАНС</div>
+                <div class="acc-balance" id="main-balance" onclick="editMainBalance()">5,450.00<span class="acc-currency">₽</span></div>
+                <div class="acc-number-box" onclick="copyToClipboard('4700018439128')">
+                    <div class="acc-iban">4700018439128</div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="action-btn" onclick="openTopUpMenu()">
+                    <div class="act-icon-box act-green">＋</div><span class="act-label">Пополнить</span>
+                </button>
+                <button class="action-btn" onclick="prepareGlobalSend()">
+                    <div class="act-icon-box act-orange">↗</div><span class="act-label">Отправить</span>
+                </button>
+                <button class="action-btn" onclick="openQR()">
+                    <div class="act-icon-box act-blue">📷</div><span class="act-label">QR-код</span>
+                </button>
+            </div>
+
+            <div class="section-header"><span class="section-title">Операции</span></div>
+            <div class="list-wrapper">
+                <div class="list-container" id="history-list">
+                    </div>
+            </div>
+        </div>
+
+        <div id="tab-cards" class="content-area">
+            <div class="header"><div class="user-info"><h2>Мои карты</h2></div></div>
+            <div id="cards-container" class="card-list-wrapper"></div>
+            <button class="add-card-main-btn" onclick="toggleOverlay('config-overlay', true)">+ Новая карта</button>
+        </div>
+
+        <div id="tab-chat" class="content-area">
+             <div class="header"><div class="user-info"><h2>Сообщения</h2></div></div>
+             <div id="chat-list-container" class="chat-list-wrapper"></div>
+        </div>
+
+        <div id="tab-history" class="content-area">
+            <div class="header"><div class="user-info"><h2>Транзакции</h2></div></div>
+            <div class="list-container" id="full-history-list" style="padding: 0 24px;"></div>
+        </div>
+
+        <div id="tab-profile" class="content-area">
+            <div class="header"><div class="user-info"><h2>Профиль</h2></div></div>
+            <div class="profile-content">
+                
+                <div class="profile-card">
+                    <div class="p-avatar">MB</div>
+                    <div class="p-name">Mister Boss <span class="pro-badge">PRO</span></div>
+                    <div class="p-details">+7 900 123-45-67</div>
+                    <div class="p-details" style="font-size:12px; margin-top:5px; opacity:0.6">ID: 4810293</div>
+                </div>
+
+                <div class="profile-menu-group">
+                    <div class="menu-item">
+                        <div class="m-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+                        <div class="m-text">Личные данные</div>
+                        <div class="m-arrow">›</div>
+                    </div>
+                    <div class="menu-item">
+                         <div class="m-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+                        <div class="m-text">Безопасность</div>
+                        <div class="m-arrow">›</div>
+                    </div>
+                </div>
+
+                <div class="profile-menu-group">
+                    <div class="menu-item" onclick="toggleSwitch(this)">
+                        <div class="m-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></div>
+                        <div class="m-text">Уведомления</div>
+                        <div class="m-toggle active"><div class="m-toggle-circle"></div></div>
+                    </div>
+                    <div class="menu-item" onclick="toggleSwitch(this)">
+                        <div class="m-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></div>
+                        <div class="m-text">Вход по FaceID</div>
+                        <div class="m-toggle active"><div class="m-toggle-circle"></div></div>
+                    </div>
+                </div>
+
+                <button class="logout-btn" onclick="alert('Выход из аккаунта...')">Выйти из приложения</button>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab-item active" onclick="goTab('tab-home', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span style="font-size:10px; font-weight:600;">Главная</span></div>
+            <div class="tab-item" onclick="goTab('tab-cards', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg><span style="font-size:10px; font-weight:600;">Карты</span></div>
+            
+            <div class="tab-item" onclick="goTab('tab-chat', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg><span style="font-size:10px; font-weight:600;">Чат</span></div>
+
+            <div class="tab-item" onclick="goTab('tab-history', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span style="font-size:10px; font-weight:600;">История</span></div>
+            <div class="tab-item" onclick="goTab('tab-profile', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span style="font-size:10px; font-weight:600;">Профиль</span></div>
+        </div>
+    </div>
+
+    <script>
+        // DATA
+        let selectedSys = 'mc';
+        let currentChatId = null;
+        let pendingTopUp = { method: null, icon: null };
+        
+        let cardsData = [{ id:1, type:'VIRTUAL', system:'mc', number:'5785 0000 1234 9012', cvc:'315', showCvc:false, expiry:'05/29', created:'12.10.2023', customMedia:null }];
+        
+        let transactions = [
+             { name: 'Steam Store', amount: '-450.00', date: 'Вчера, 14:30', id: '99381', icon: '🎮', type: 'minus' },
+             { name: 'Burger King', amount: '-180.90', date: '12 Окт', id: '10299', icon: '🍔', type: 'minus' }
+        ];
+
+        let chats = [
+            { id: 1, name: "Поддержка", avatar: "🎧", online: true, isStaff: true, msgs: [
+                { text: "Здравствуйте! Чем могу помочь?", type: "in", time: "10:00" }
+            ]},
+            { id: 3, name: "Менеджер банка", avatar: "👨‍💼", online: false, isStaff: true, msgs: [
+                { text: "Ваша карта готова", type: "in", time: "Вчера" }
+            ]}
+        ];
+
+        renderCards();
+        renderHistory();
+        renderChatList();
+
+        // NAV
+        function goTab(id, el) {
+            document.querySelectorAll('.content-area').forEach(x => x.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.tab-item').forEach(x => x.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function toggleOverlay(id, show) { document.getElementById(id).classList.toggle('open', show); }
+
+        // BALANCE
+        function editMainBalance() {
+            let v = prompt("Баланс:", "5450.00");
+            if(v) document.getElementById('main-balance').innerHTML = parseFloat(v).toLocaleString('en-US',{minimumFractionDigits:2}) + '<span class="acc-currency">₽</span>';
+        }
+        
+        // --- NEW TOP UP LOGIC WITH CUSTOM INPUT (FIAT ONLY) ---
+        function openTopUpMenu() {
+            toggleOverlay('topup-overlay', true);
+        }
+
+        function executeTopUp(methodName, icon) {
+            // 1. Close Menu
+            toggleOverlay('topup-overlay', false);
+            
+            // 2. Save Context
+            pendingTopUp = { method: methodName, icon: icon };
+
+            // 3. Prepare Input UI based on method
+            const idGroup = document.getElementById('custom-id-group');
+            const idLabel = document.getElementById('custom-id-label');
+            const idInput = document.getElementById('custom-id-input');
+            const amountInput = document.getElementById('custom-amount-input');
+            const title = document.getElementById('custom-input-title');
+
+            // Reset UI
+            idInput.value = '';
+            amountInput.value = '';
+            idGroup.style.display = 'block';
+            
+            if (methodName.includes('СБП')) {
+                title.innerText = "Пополнение через СБП";
+                idLabel.innerText = "Номер телефона";
+                idInput.placeholder = "+7 900 000-00-00";
+                idInput.type = "tel";
+            } else if (methodName.includes('карты')) {
+                title.innerText = "С карты другого банка";
+                idLabel.innerText = "Номер карты";
+                idInput.placeholder = "0000 0000 0000 0000";
+                idInput.type = "tel";
+            } else {
+                // Cash
+                title.innerText = "Внесение наличных";
+                idGroup.style.display = 'none';
+                amountInput.placeholder = "Сумма (₽)";
+            }
+
+            // 4. Show Input Overlay
+            setTimeout(() => {
+                toggleOverlay('custom-input-overlay', true);
+            }, 200);
+        }
+
+        function submitTopUp() {
+            const amountVal = parseFloat(document.getElementById('custom-amount-input').value);
+            const idVal = document.getElementById('custom-id-input').value;
+            const method = pendingTopUp.method;
+
+            // Validation
+            if (isNaN(amountVal) || amountVal <= 0) {
+                alert("Введите корректную сумму");
+                return;
+            }
+
+            if ((method.includes('СБП') || method.includes('карты')) && idVal.length < 5) {
+                alert("Введите корректные реквизиты");
+                return;
+            }
+
+            toggleOverlay('custom-input-overlay', false);
+            
+            showToast("⏳ Обработка...");
+            setTimeout(() => {
+                updateBalance(amountVal);
+                let shortName = method.split(' ')[0];
+                if(method.includes('СБП')) shortName = "СБП";
+                if(method.includes('карты')) shortName = "Пополнение с карты";
+                
+                addTransaction(shortName, "+" + amountVal.toLocaleString('en-US', {minimumFractionDigits: 2}), "Только что", "plus", pendingTopUp.icon);
+                showToast(`Зачислено: ${amountVal.toLocaleString('en-US', {minimumFractionDigits: 2})} ₽`);
+            }, 1500);
+        }
+
+        function doTopUp() {
+            openTopUpMenu();
+        }
+        // ------------------------
+
+        function updateBalance(diff) {
+            let el = document.getElementById('main-balance');
+            let val = parseFloat(el.innerText.replace(/,/g,'').replace('₽',''));
+            el.innerHTML = (val + diff).toLocaleString('en-US',{minimumFractionDigits:2}) + '<span class="acc-currency">₽</span>';
+        }
+
+        // TRANSFERS
+        function prepareGlobalSend() {
+            document.getElementById('send-name-group').style.display='block'; 
+            document.getElementById('send-to').value='';
+            document.getElementById('send-to').disabled=false;
+            document.getElementById('send-btn-action').setAttribute('onclick', 'doSend()');
+            toggleOverlay('send-overlay', true);
+        }
+
+        function doSend(isChat = false) {
+            let toInput = document.getElementById('send-to');
+            let sumInput = document.getElementById('send-sum');
+            let sum = parseFloat(sumInput.value);
+            
+            let name = isChat && currentChatId ? chats.find(c=>c.id==currentChatId).name : toInput.value;
+
+            if(isChat && currentChatId) {
+                 let chatUser = chats.find(c => c.id === currentChatId);
+                 if(chatUser.isStaff) {
+                     alert("Переводы сотрудникам банка запрещены политикой безопасности!");
+                     return;
+                 }
+            }
+
+            if(!name || isNaN(sum) || sum <= 0) return alert("Проверьте данные");
+            
+            let el = document.getElementById('main-balance');
+            let current = parseFloat(el.innerText.replace(/,/g,'').replace('₽',''));
+            if(sum > current) return alert("Недостаточно средств");
+
+            updateBalance(-sum);
+            toggleOverlay('send-overlay', false);
+            
+            const fAmt = "-" + sum.toFixed(2);
+            const id = Math.floor(Math.random()*100000);
+            
+            addTransaction(name, fAmt, "Только что", "minus", "💸");
+            
+            if(isChat && currentChatId) {
+                let chat = chats.find(c => c.id === currentChatId);
+                chat.msgs.push({
+                    type: "out",
+                    isTransfer: true,
+                    amount: sum.toFixed(2),
+                    time: "Сейчас",
+                    id: id,
+                    name: name
+                });
+                renderConversation(currentChatId);
+                showToast("Перевод отправлен");
+            } else {
+                showReceipt(name, fAmt + " ₽", "Только что", id);
+            }
+            
+            toInput.value = ""; sumInput.value = "";
+        }
+
+        // CHAT LOGIC
+        function renderChatList() {
+            const container = document.getElementById('chat-list-container');
+            container.innerHTML = '';
+            chats.forEach(c => {
+                let lastMsg = c.msgs[c.msgs.length-1];
+                let txt = lastMsg.isTransfer ? `💸 Перевод ${lastMsg.amount} ₽` : lastMsg.text;
+                let html = `
+                <div class="chat-list-item" onclick="openChat(${c.id})">
+                    <div class="avatar ${c.online?'online':''}">${c.avatar}</div>
+                    <div class="chat-info">
+                        <div class="chat-header-row">
+                                <div class="chat-name">${c.name} ${c.isStaff ? '⭐' : ''}</div>
+                                <div class="chat-meta">${lastMsg.time}</div>
+                        </div>
+                        <div class="chat-preview">${txt}</div>
+                    </div>
+                </div>`;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function openChat(id) {
+            currentChatId = id;
+            let chat = chats.find(c => c.id === id);
+            document.getElementById('chat-header-name').innerText = chat.name;
+            document.getElementById('chat-header-avatar').innerText = chat.avatar;
+            renderConversation(id);
+            toggleOverlay('conversation-overlay', true);
+        }
+
+        function closeChat() {
+            toggleOverlay('conversation-overlay', false);
+            renderChatList();
+            currentChatId = null;
+        }
+
+        function renderConversation(id) {
+            let chat = chats.find(c => c.id === id);
+            const body = document.getElementById('chat-body');
+            body.innerHTML = '';
+            chat.msgs.forEach(m => {
+                let content = '';
+                if(m.isTransfer) {
+                    content = `
+                    <div class="msg msg-transfer" onclick="showReceipt('${m.name}', '-${m.amount} ₽', '${m.time}', '${m.id}')">
+                        <div class="tr-header"><span>💸 Перевод средств</span></div>
+                        <div class="tr-body">
+                             <div class="tr-amount">-${m.amount} ₽</div>
+                             <div style="font-size:11px; opacity:0.7">${m.time}</div>
+                        </div>
+                        <div class="tr-footer">Посмотреть чек ></div>
+                    </div>`;
+                } else {
+                    content = `<div class="msg ${m.type === 'in' ? 'msg-in' : 'msg-out'}">${m.text}<div class="msg-time">${m.time}</div></div>`;
+                }
+                body.insertAdjacentHTML('beforeend', content);
+            });
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            let inp = document.getElementById('chat-input');
+            let txt = inp.value.trim();
+            if(!txt) return;
+            let chat = chats.find(c => c.id === currentChatId);
+            chat.msgs.push({ text: txt, type: "out", time: "Сейчас" });
+            inp.value = '';
+            renderConversation(currentChatId);
+        }
+
+        // HISTORY & RECEIPT
+        function addTransaction(name, amount, date, type, icon) {
+             transactions.unshift({ name, amount, date, id: Math.floor(Math.random()*100000), icon, type });
+             renderHistory();
+        }
+
+        function renderHistory() {
+            const homeList = document.getElementById('history-list');
+            const fullList = document.getElementById('full-history-list');
+            homeList.innerHTML = ''; fullList.innerHTML = '';
+
+            transactions.forEach((t, i) => {
+                const color = t.type === 'minus' ? 'minus' : 'plus';
+                const html = `
+                <div class="list-item" onclick="showReceipt('${t.name}', '${t.amount} ₽', '${t.date}', '${t.id}')">
+                    <div class="li-left"><div class="li-icon">${t.icon}</div><div class="li-info"><h4>${t.name}</h4><p>Операция</p></div></div>
+                    <div class="li-amount ${color}">${t.amount} ₽</div>
+                </div>`;
+                
+                fullList.insertAdjacentHTML('beforeend', html);
+                if(i < 3) homeList.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function showReceipt(name, amount, date, id) {
+            document.getElementById('r-name').innerText = name;
+            document.getElementById('r-amount').innerText = amount;
+            document.getElementById('r-date').innerText = date;
+            document.getElementById('r-id').innerText = id;
+            if(amount.includes('+')) document.getElementById('r-amount').style.color = '#2ecc71';
+            else document.getElementById('r-amount').style.color = '#111';
+            toggleOverlay('receipt-overlay', true);
+        }
+        function closeReceipt() { toggleOverlay('receipt-overlay', false); }
+        
+        function downloadReceipt() {
+            html2canvas(document.getElementById("receipt-card-target"), {scale:2, backgroundColor:"#ffffff"}).then(c => {
+                const l = document.createElement('a'); l.download = 'check.png'; l.href = c.toDataURL(); l.click(); showToast("Чек сохранен!");
+            });
+        }
+
+        // QR
+        let videoStream = null;
+        function openQR() { toggleOverlay('qr-overlay', true); startCamera(); }
+        function closeQR() { toggleOverlay('qr-overlay', false); stopCamera(); }
+        function startCamera() {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function(stream) {
+                    videoStream = stream; document.getElementById('qr-video').srcObject = stream;
+                }).catch(function(err) { console.log("Cam error", err); });
+            }
+        }
+        function stopCamera() { if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; } }
+        function triggerFakeScan() { alert("Оплата успешна!"); closeQR(); doTopUp(); }
+
+        // CONFIGURATOR
+        function selectSystem(sys) {
+            selectedSys = sys;
+            document.querySelectorAll('.sys-item').forEach(x => x.classList.remove('active'));
+            document.getElementById('sys-'+sys).classList.add('active');
+        }
+
+        function createStandard() { toggleOverlay('config-overlay', false); addNewCard(false); }
+        function triggerMediaUpload() { document.getElementById('media-input').click(); }
+        document.getElementById('media-input').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if(f) {
+                const type = f.type.startsWith('video/') ? 'video' : 'image';
+                const src = URL.createObjectURL(f);
+                toggleOverlay('config-overlay', false);
+                addNewCard(true, {type, src});
+            }
+            document.getElementById('media-input').value = '';
+        });
+
+        function addNewCard(isCustom, media=null) {
+            let prefix = '5785'; // MC
+            if(selectedSys === 'visa') prefix = '4000';
+            if(selectedSys === 'mir') prefix = '2200'; // MIR
+            if(selectedSys === 'troy') prefix = '9792';
+
+            const num = `${prefix} ${Math.floor(1000+Math.random()*9000)} ${Math.floor(1000+Math.random()*9000)} ${Math.floor(1000+Math.random()*9000)}`;
+            const expMonth = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+            const expYear = Math.floor(Math.random() * 5) + 28;
+            
+            cardsData.push({
+                type: isCustom ? 'CUSTOM' : 'VIRTUAL',
+                system: selectedSys,
+                number: num,
+                cvc: Math.floor(100+Math.random()*899),
+                showCvc: false,
+                expiry: `${expMonth}/${expYear}`,
+                created: new Date().toLocaleDateString(),
+                customMedia: media
+            });
+            renderCards();
+            setTimeout(() => document.getElementById('tab-cards').scrollTo({ top: 9999, behavior: 'smooth' }), 100);
+        }
+
+        function renderCards() {
+            const c = document.getElementById('cards-container'); c.innerHTML = '';
+            cardsData.forEach((d, i) => {
+                let bg='', vid='', snd='', overlay='';
+                if(d.customMedia) {
+                    overlay = '<div class="card-overlay"></div>';
+                    if(d.customMedia.type === 'image') bg = `background-image:url('${d.customMedia.src}'); background-size: cover; background-position: center;`;
+                    else {
+                        vid = `<video id="v-${i}" class="custom-bg-media" src="${d.customMedia.src}" autoplay loop muted playsinline></video>`;
+                        snd = `<div class="card-sound-btn" onclick="toggleSound(${i},this)">${iconMute}</div>`;
+                    }
+                }
+                
+                let logoHtml = '';
+                if(d.system === 'mc' || !d.system) logoHtml = `<div class="mc-logo"><div class="mc-circle mc-r"></div><div class="mc-circle mc-o"></div></div>`;
+                else if(d.system === 'visa') logoHtml = `<div class="visa-logo">VISA</div>`;
+                else if(d.system === 'mir') logoHtml = `<div class="mir-logo">МИР</div>`; 
+                else if(d.system === 'troy') logoHtml = `<div class="troy-logo">TROY</div>`;
+
+                const html = `
+                <div class="card-item-container">
+                    <div class="bank-card" style="${bg}">
+                        ${vid} ${overlay}
+                        <div class="card-content">
+                            <div class="card-top"><div class="card-logo">SB Bank<span>.</span></div><div class="card-top-right">${snd}<div class="card-type">${d.type}</div></div></div>
+                            <div style="flex:1"></div>
+                            <div class="card-number">${d.number}</div>
+                            <div class="card-bottom">
+                                <div><div class="card-expiry">VALID THRU</div><div class="card-expiry-val">${d.expiry}</div></div>
+                                ${logoHtml}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-details-bar">
+                        <div class="cd-item"><span class="cd-label">CVV</span><span class="cd-val" onclick="toggleCvc(${i})">${d.showCvc?d.cvc:'***'} ${d.showCvc?'👁️':'🔒'}</span></div>
+                        <div class="cd-item"><span class="cd-label">Создана</span><span class="cd-val">${d.created}</span></div>
+                        <div class="cd-btn" onclick="deleteCard(${i})">🗑</div>
+                    </div>
+                </div>`;
+                c.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function toggleCvc(i) { cardsData[i].showCvc = !cardsData[i].showCvc; renderCards(); }
+        function deleteCard(i) { if(confirm("Удалить?")) { cardsData.splice(i, 1); renderCards(); } }
+        function copyToClipboard(t) { navigator.clipboard.writeText(t.replace(/\s/g,'')).then(()=>showToast("Скопировано")); }
+        function showToast(m) { const t=document.getElementById("toast"); t.innerText="✅ "+m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+        const iconMute='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+        const iconSound='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+        function toggleSound(i,b){ const v=document.getElementById(`v-${i}`); if(v){ v.muted=!v.muted; b.innerHTML=v.muted?iconMute:iconSound; }}
+        
+        // PROFILE TOGGLE
+        function toggleSwitch(el) { el.querySelector('.m-toggle').classList.toggle('active'); }
+    </script>
 </body>
 </html>
